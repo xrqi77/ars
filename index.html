@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Переменный ток — Глава 3 (§7–§14) | Интерактивная лаборатория по физике</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #060913;
+      color: #e2e8f0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.22), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 90% 10%, rgba(6, 182, 212, 0.12), transparent 55%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(10, 15, 30, 0.88) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+    .glass-card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.38);
+      box-shadow: 0 16px 36px -12px rgba(6, 182, 212, 0.18);
+    }
+    .formula-box {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.28) 0%, rgba(15, 23, 42, 0.85) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-left: 3px solid #38bdf8;
+    }
+    .nav-btn {
+      color: #cbd5e1;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 18px -2px rgba(14, 165, 233, 0.45);
+    }
+    .para-btn {
+      color: #cbd5e1;
+      border: 1px solid transparent;
+    }
+    .para-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+    .para-btn.active {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.22) 0%, rgba(14, 165, 233, 0.08) 100%);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .sim-tab, .prac-tab {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+    }
+    .sim-tab:hover, .prac-tab:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #ffffff;
+    }
+    .sim-tab.active, .prac-tab.active {
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 20px -4px rgba(14, 165, 233, 0.5);
+    }
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.85);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    .canvas-dark {
+      background-color: #050811;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .text-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.6); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Sticky Glass Navigation -->
+  <header class="sticky top-0 z-40 bg-[#060913]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <button id="brand-home-btn" class="flex items-center gap-3 text-left focus:outline-none group">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0 group-hover:scale-105 transition">
+            <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+          </span>
+          <div>
+            <div class="font-bold text-sm sm:text-base tracking-tight text-white leading-tight">Переменный ток</div>
+            <div class="text-[11px] font-medium text-sky-400/90">Физика · Глава 3 (§7–§14)</div>
+          </div>
+        </button>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-slate-900/70 p-1 rounded-xl border border-white/10" aria-label="Основная навигация">
+          <button data-section="theory" class="nav-btn active px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Теория (§7–§14)
+          </button>
+          <button data-section="simulator" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="activity" class="w-4 h-4"></i> Симулятор
+          </button>
+          <button data-section="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="calculator" class="w-4 h-4"></i> Практика
+          </button>
+          <button data-section="real-life" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="globe" class="w-4 h-4"></i> В реальной жизни
+          </button>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-toggle" class="md:hidden p-2 rounded-lg text-slate-300 hover:bg-white/10 transition" aria-label="Открыть меню">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown -->
+      <div id="mobile-menu" class="hidden md:hidden pb-3 pt-2 border-t border-white/10 space-y-1">
+        <button data-section="theory" class="nav-btn active w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Теория (§7–§14)
+        </button>
+        <button data-section="simulator" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+          <i data-lucide="activity" class="w-4 h-4"></i> Симулятор
+        </button>
+        <button data-section="practice" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+          <i data-lucide="calculator" class="w-4 h-4"></i> Практика и тест
+        </button>
+        <button data-section="real-life" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+          <i data-lucide="globe" class="w-4 h-4"></i> В реальной жизни
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner with Live Animated AC Wave Canvas -->
+  <section class="relative overflow-hidden border-b border-white/10">
+    <canvas id="hero-wave-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-65"></canvas>
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#060913]/40 to-[#060913] pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/10 border border-sky-400/25 text-sky-300 text-xs font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span>Раздел I. Колебания</span>
+            <span class="text-slate-500">/</span>
+            <span>Глава 3 · 11 класс</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-gradient leading-tight">
+            Переменный электрический ток
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Полный интерактивный портал по всем 8 параграфам главы (§7–§14): формулы, векторные диаграммы, осциллограф RLC-цепи, модель генератора, расчёт потерь в ЛЭП и реальная энергетика Казахстана.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button data-jump="simulator" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 transition flex items-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i> Запустить симулятор
+            </button>
+            <button data-jump="practice" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white text-sm font-semibold backdrop-blur transition flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> Пройти тест (10 вопросов)
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+          <div class="glass-card glass-card-hover rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-400">Охват главы</span>
+              <i data-lucide="layers" class="w-4 h-4 text-sky-400"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-white font-mono">§7 – §14</div>
+            <div class="text-xs text-sky-300/90 mt-1">Все 8 параграфов</div>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-400">Лаборатория</span>
+              <i data-lucide="cpu" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-amber-300 font-mono">3 модели</div>
+            <div class="text-xs text-slate-300 mt-1">RLC · Генератор · ЛЭП</div>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-400">Сеть Казахстана</span>
+              <i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div class="text-xl sm:text-2xl font-extrabold text-emerald-300 font-mono">220 В · 50 Гц</div>
+            <div class="text-xs text-slate-300 mt-1">U<sub>m</sub> ≈ 311 В · T = 20 мс</div>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-400">Выработка РК (2025)</span>
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-purple-400"></i>
+            </div>
+            <div class="text-xl sm:text-2xl font-extrabold text-purple-300 font-mono">123,1 млрд</div>
+            <div class="text-xs text-slate-300 mt-1">кВт·ч (KEGOC)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ==================== SECTION 1: THEORY ==================== -->
+    <section id="section-theory" class="app-section fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Paragraph List Sidebar -->
+        <aside class="lg:col-span-4 xl:col-span-3">
+          <div class="glass-card rounded-2xl p-3.5 sticky top-20">
+            <div class="px-2.5 py-1.5 mb-2.5 flex items-center justify-between border-b border-white/10">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Параграфы главы 3</span>
+              <span class="text-[11px] font-semibold text-sky-300 bg-sky-500/15 border border-sky-400/25 px-2 py-0.5 rounded-full">8 тем</span>
+            </div>
+            <div id="paragraph-nav" class="space-y-1.5 max-h-[65vh] overflow-y-auto pr-1"></div>
+          </div>
+        </aside>
+
+        <!-- Paragraph Detail Area -->
+        <div class="lg:col-span-8 xl:col-span-9">
+          <div id="paragraph-content" class="glass-card rounded-2xl p-6 sm:p-8"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: SIMULATOR ==================== -->
+    <section id="section-simulator" class="app-section hidden fade-in">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Интерактивный симулятор</h2>
+          <p class="text-sm text-slate-400 mt-1">Меняйте параметры цепи в реальном времени и исследуйте графики, фазы и резонанс.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-sim="rlc" class="sim-tab active px-4 py-2 rounded-xl text-sm font-semibold transition">1. RLC-цепь и резонанс</button>
+          <button data-sim="generator" class="sim-tab px-4 py-2 rounded-xl text-sm font-semibold transition">2. Генератор (§7)</button>
+          <button data-sim="transformer" class="sim-tab px-4 py-2 rounded-xl text-sm font-semibold transition">3. Трансформатор и ЛЭП (§13)</button>
+        </div>
+      </div>
+
+      <!-- SIM TAB 1: RLC CIRCUIT -->
+      <div id="sim-panel-rlc" class="sim-panel space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Controls -->
+          <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-white">Параметры RLC-цепи</h3>
+              <button id="rlc-pause-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="pause" class="w-3.5 h-3.5 text-sky-400"></i> <span id="rlc-pause-text">Пауза</span>
+              </button>
+            </div>
+
+            <!-- Presets -->
+            <div class="flex flex-wrap gap-1.5">
+              <button data-preset="home" class="rlc-preset px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-sky-300 text-xs font-medium transition">Сеть 220 В / 50 Гц</button>
+              <button data-preset="resonance" class="rlc-preset px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-emerald-300 text-xs font-medium transition">Резонанс напряжений</button>
+              <button data-preset="inductive" class="rlc-preset px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/25 text-amber-300 text-xs font-medium transition">Преобладает L</button>
+              <button data-preset="capacitive" class="rlc-preset px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/25 text-purple-300 text-xs font-medium transition">Преобладает C</button>
+            </div>
+
+            <div class="space-y-4 pt-1">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="sl-um" class="text-slate-300">Амплитуда напряжения U<sub>m</sub></label>
+                  <span id="val-um" class="text-sky-400 font-mono">311 В</span>
+                </div>
+                <input id="sl-um" type="range" min="20" max="350" step="1" value="311" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="sl-freq" class="text-slate-300">Частота f</label>
+                  <span id="val-freq" class="text-sky-400 font-mono">50 Гц</span>
+                </div>
+                <input id="sl-freq" type="range" min="10" max="200" step="1" value="50" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="sl-r" class="text-slate-300">Активное сопротивление R</label>
+                  <span id="val-r" class="text-sky-400 font-mono">40 Ом</span>
+                </div>
+                <input id="sl-r" type="range" min="5" max="200" step="1" value="40" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="sl-l" class="text-slate-300">Индуктивность катушки L</label>
+                  <span id="val-l" class="text-sky-400 font-mono">200 мГн</span>
+                </div>
+                <input id="sl-l" type="range" min="10" max="600" step="5" value="200" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="sl-c" class="text-slate-300">Ёмкость конденсатора C</label>
+                  <span id="val-c" class="text-sky-400 font-mono">50 мкФ</span>
+                </div>
+                <input id="sl-c" type="range" min="5" max="250" step="1" value="50" class="w-full" />
+              </div>
+            </div>
+
+            <!-- Resonance Indicator -->
+            <div id="resonance-banner" class="p-3.5 rounded-xl border text-xs leading-relaxed transition"></div>
+          </div>
+
+          <!-- Oscilloscope & Phasor Canvases -->
+          <div class="lg:col-span-8 space-y-5">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+              <!-- Oscilloscope -->
+              <div class="xl:col-span-7 glass-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Осциллограф u(t) и i(t)</span>
+                  <div class="flex items-center gap-3 text-xs text-slate-300">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow shadow-amber-400/60"></span> u(t)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow shadow-cyan-400/60"></span> i(t)</span>
+                  </div>
+                </div>
+                <div class="relative h-64 w-full rounded-xl overflow-hidden border border-white/10">
+                  <canvas id="rlc-osc-canvas" class="canvas-dark w-full h-full block"></canvas>
+                </div>
+              </div>
+
+              <!-- Phasor Diagram -->
+              <div class="xl:col-span-5 glass-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Векторная диаграмма</span>
+                  <span id="phasor-angle-badge" class="text-xs font-mono px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300">φ = 0°</span>
+                </div>
+                <div class="relative h-64 w-full rounded-xl overflow-hidden border border-white/10">
+                  <canvas id="rlc-phasor-canvas" class="canvas-dark w-full h-full block"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telemetry Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div class="glass-card rounded-xl p-3.5">
+                <div class="text-xs text-slate-400">Полное сопр. Z</div>
+                <div id="out-z" class="text-lg font-bold text-white font-mono mt-0.5">—</div>
+                <div id="out-xl-xc" class="text-xs text-slate-400 mt-0.5">X<sub>L</sub> / X<sub>C</sub></div>
+              </div>
+              <div class="glass-card rounded-xl p-3.5">
+                <div class="text-xs text-slate-400">Действующий ток I</div>
+                <div id="out-i" class="text-lg font-bold text-cyan-400 font-mono mt-0.5">—</div>
+                <div id="out-im" class="text-xs text-slate-400 mt-0.5">I<sub>m</sub> = —</div>
+              </div>
+              <div class="glass-card rounded-xl p-3.5">
+                <div class="text-xs text-slate-400">Активная мощность P</div>
+                <div id="out-p" class="text-lg font-bold text-emerald-400 font-mono mt-0.5">—</div>
+                <div id="out-cosphi" class="text-xs text-slate-400 mt-0.5">cos φ = —</div>
+              </div>
+              <div class="glass-card rounded-xl p-3.5">
+                <div class="text-xs text-slate-400">Резонанс f<sub>0</sub></div>
+                <div id="out-f0" class="text-lg font-bold text-amber-400 font-mono mt-0.5">—</div>
+                <div id="out-u-eff" class="text-xs text-slate-400 mt-0.5">U<sub>д</sub> = —</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIM TAB 2: AC GENERATOR -->
+      <div id="sim-panel-generator" class="sim-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-white">Генератор переменного тока</h3>
+              <button id="gen-pause-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="pause" class="w-3.5 h-3.5 text-sky-400"></i> <span id="gen-pause-text">Пауза</span>
+              </button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Рамка вращается в однородном магнитном поле B. Изменение магнитного потока Φ(t) индуцирует синусоидальную ЭДС e(t).</p>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="gen-freq" class="text-slate-300">Частота вращения ν</label>
+                  <span id="gen-val-freq" class="text-sky-400 font-mono">1.0 Гц</span>
+                </div>
+                <input id="gen-freq" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="gen-b" class="text-slate-300">Магнитная индукция B</label>
+                  <span id="gen-val-b" class="text-sky-400 font-mono">0.5 Тл</span>
+                </div>
+                <input id="gen-b" type="range" min="0.1" max="1.5" step="0.1" value="0.5" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="gen-s" class="text-slate-300">Площадь рамки S</label>
+                  <span id="gen-val-s" class="text-sky-400 font-mono">0.20 м²</span>
+                </div>
+                <input id="gen-s" type="range" min="0.05" max="0.5" step="0.05" value="0.2" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="gen-n" class="text-slate-300">Число витков N</label>
+                  <span id="gen-val-n" class="text-sky-400 font-mono">50</span>
+                </div>
+                <input id="gen-n" type="range" min="10" max="200" step="10" value="50" class="w-full" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div class="bg-slate-900/90 rounded-xl p-3.5 border border-white/10">
+                <div class="text-xs text-slate-400">Амплитуда ЭДС E<sub>m</sub></div>
+                <div id="gen-out-em" class="text-base font-bold text-amber-400 font-mono mt-0.5">—</div>
+              </div>
+              <div class="bg-slate-900/90 rounded-xl p-3.5 border border-white/10">
+                <div class="text-xs text-slate-400">Макс. поток Φ<sub>m</sub></div>
+                <div id="gen-out-phim" class="text-base font-bold text-sky-400 font-mono mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 glass-card rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Модель ротора в поле B и графики Φ(t), e(t)</span>
+              <div class="flex items-center gap-3 text-xs text-slate-300">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Поток Φ(t)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> ЭДС e(t)</span>
+              </div>
+            </div>
+            <div class="relative h-80 w-full rounded-xl overflow-hidden border border-white/10">
+              <canvas id="gen-canvas" class="canvas-dark w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIM TAB 3: TRANSFORMER & POWER LINE -->
+      <div id="sim-panel-transformer" class="sim-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-white">Трансформатор и потери в ЛЭП (§13)</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Проверьте, как повышение напряжения резко снижает тепловые потери P<sub>пот</sub> = I²·R<sub>л</sub> при передаче энергии на большие расстояния.</p>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="tr-u1" class="text-slate-300">Напряжение генератора U<sub>1</sub></label>
+                  <span id="tr-val-u1" class="text-sky-400 font-mono">10 кВ</span>
+                </div>
+                <input id="tr-u1" type="range" min="1" max="35" step="1" value="10" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="tr-n1" class="text-slate-300">Витки первичной обмотки N<sub>1</sub></label>
+                  <span id="tr-val-n1" class="text-sky-400 font-mono">200</span>
+                </div>
+                <input id="tr-n1" type="range" min="50" max="1000" step="50" value="200" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="tr-n2" class="text-slate-300">Витки вторичной обмотки N<sub>2</sub></label>
+                  <span id="tr-val-n2" class="text-sky-400 font-mono">2000</span>
+                </div>
+                <input id="tr-n2" type="range" min="50" max="5000" step="50" value="2000" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="tr-p" class="text-slate-300">Передаваемая мощность P</label>
+                  <span id="tr-val-p" class="text-sky-400 font-mono">20 МВт</span>
+                </div>
+                <input id="tr-p" type="range" min="1" max="100" step="1" value="20" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <label for="tr-rl" class="text-slate-300">Сопротивление проводов ЛЭП R<sub>л</sub></label>
+                  <span id="tr-val-rl" class="text-sky-400 font-mono">15 Ом</span>
+                </div>
+                <input id="tr-rl" type="range" min="1" max="50" step="1" value="15" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Схема трансформации и передачи</span>
+                <span id="tr-mode-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Повышающий</span>
+              </div>
+              <div class="relative h-56 w-full rounded-xl overflow-hidden border border-white/10">
+                <canvas id="tr-canvas" class="canvas-dark w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              <div class="glass-card rounded-xl p-3.5">
+                <div class="text-xs text-slate-400">Коэфф. трансформации k</div>
+                <div id="tr-out-k" class="text-lg font-bold text-white font-mono mt-0.5">—</div>
+                <div class="text-xs text-slate-400">k = N<sub>1</sub> / N<sub>2</sub></div>
+              </div>
+              <div class="glass-card rounded-xl p-3.5">
+                <div class="text-xs text-slate-400">Напряжение в ЛЭП U<sub>2</sub></div>
+                <div id="tr-out-u2" class="text-lg font-bold text-amber-400 font-mono mt-0.5">—</div>
+                <div id="tr-out-i2" class="text-xs text-slate-400">Ток I<sub>2</sub> = —</div>
+              </div>
+              <div class="glass-card rounded-xl p-3.5 col-span-2 sm:col-span-1">
+                <div class="text-xs text-slate-400">Потери в проводах P<sub>пот</sub></div>
+                <div id="tr-out-loss" class="text-lg font-bold text-rose-400 font-mono mt-0.5">—</div>
+                <div id="tr-out-eff" class="text-xs text-slate-400">КПД ЛЭП = —</div>
+              </div>
+            </div>
+
+            <div id="tr-insight" class="bg-sky-500/10 border border-sky-400/25 rounded-xl p-4 text-sm text-sky-100 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: PRACTICE ==================== -->
+    <section id="section-practice" class="app-section hidden fade-in">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Практическая часть</h2>
+          <p class="text-sm text-slate-400 mt-1">Разбор типовых задач, интерактивный калькулятор формул и тест по всей главе.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-prac="problems" class="prac-tab active px-4 py-2 rounded-xl text-sm font-semibold transition">Задачи с решением</button>
+          <button data-prac="quiz" class="prac-tab px-4 py-2 rounded-xl text-sm font-semibold transition">Тест (10 вопросов)</button>
+          <button data-prac="calc" class="prac-tab px-4 py-2 rounded-xl text-sm font-semibold transition">Калькулятор формул</button>
+        </div>
+      </div>
+
+      <!-- PRAC TAB 1: WORKED PROBLEMS -->
+      <div id="prac-panel-problems" class="prac-panel space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <button data-prob-filter="all" class="prob-filter-btn px-3.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold transition">Все задачи (6)</button>
+          <button data-prob-filter="gen" class="prob-filter-btn px-3.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-slate-300 text-xs font-semibold hover:border-sky-400/40 transition">Генератор (§7–§8)</button>
+          <button data-prob-filter="rlc" class="prob-filter-btn px-3.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-slate-300 text-xs font-semibold hover:border-sky-400/40 transition">Закон Ома и мощность (§9–§11)</button>
+          <button data-prob-filter="res" class="prob-filter-btn px-3.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-slate-300 text-xs font-semibold hover:border-sky-400/40 transition">Резонанс и трансформатор (§12–§13)</button>
+        </div>
+        <div id="problems-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- PRAC TAB 2: INTERACTIVE QUIZ -->
+      <div id="prac-panel-quiz" class="prac-panel hidden">
+        <div class="max-w-3xl mx-auto glass-card rounded-2xl p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Проверка знаний · Глава 3</span>
+              <h3 id="quiz-progress-label" class="text-lg font-bold text-white mt-0.5">Вопрос 1 из 10</h3>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-400">Правильных ответов</div>
+              <div id="quiz-score-badge" class="text-lg font-bold text-emerald-400 font-mono">0 / 10</div>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-6">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-300" style="width: 10%"></div>
+          </div>
+          <div id="quiz-body"></div>
+        </div>
+      </div>
+
+      <!-- PRAC TAB 3: FORMULA CALCULATOR -->
+      <div id="prac-panel-calc" class="prac-panel hidden">
+        <div class="max-w-3xl mx-auto glass-card rounded-2xl p-6 sm:p-8 space-y-5">
+          <div>
+            <label for="calc-mode" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Выберите физическую задачу</label>
+            <select id="calc-mode" class="w-full rounded-xl bg-slate-900 border border-white/15 px-4 py-3 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="ohm">Закон Ома для RLC-цепи (найти Z, I, cos φ, P)</option>
+              <option value="resonance">Резонансная частота контура (формула Томсона)</option>
+              <option value="transformer">Расчёт трансформатора (U₂, I₂, коэффициент k)</option>
+              <option value="effective">Действующие и амплитудные значения (U, I, P)</option>
+            </select>
+          </div>
+          <div id="calc-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          <button id="calc-run-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-cyan-500/20 transition">Рассчитать</button>
+          <div id="calc-result" class="bg-slate-950/70 border border-white/10 rounded-xl p-4 text-sm space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: REAL LIFE ==================== -->
+    <section id="section-real-life" class="app-section hidden fade-in space-y-8">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Применение переменного тока в реальной жизни</h2>
+        <p class="text-sm text-slate-400 mt-1">Почему почти вся мировая энергетика построена на переменном токе и как законы Главы 3 работают вокруг нас.</p>
+      </div>
+
+      <!-- Application Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/25 text-amber-400 flex items-center justify-center mb-4">
+            <i data-lucide="plug-zap" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-white text-base mb-2">Бытовая сеть 220 В / 50 Гц</h3>
+          <p class="text-sm text-slate-300 leading-relaxed flex-1">
+            В розетках Казахстана действует переменное напряжение с действующим значением 220–230 В (амплитуда ≈ 311 В) и частотой 50 Гц — направление тока меняется 100 раз в секунду.
+          </p>
+          <div class="mt-4 pt-3 border-t border-white/10 text-xs font-semibold text-sky-400">Связь с теорией: §8, §11</div>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col">
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-400 flex items-center justify-center mb-4">
+            <i data-lucide="utility-pole" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-white text-base mb-2">Магистральные ЛЭП и подстанции KEGOC</h3>
+          <p class="text-sm text-slate-300 leading-relaxed flex-1">
+            Повышающие трансформаторы поднимают напряжение на выходе электростанций (например, Экибастузской ГРЭС-1) до 220–500 кВ, чтобы в сотни раз снизить тепловые потери в проводах при передаче через всю страну.
+          </p>
+          <div class="mt-4 pt-3 border-t border-white/10 text-xs font-semibold text-sky-400">Связь с теорией: §13, §14</div>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-400 flex items-center justify-center mb-4">
+            <i data-lucide="smartphone-charging" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-white text-base mb-2">Беспроводная зарядка (Qi / MagSafe)</h3>
+          <p class="text-sm text-slate-300 leading-relaxed flex-1">
+            Это компактный трансформатор без стального сердечника: переменный ток в катушке зарядной станции создаёт переменное магнитное поле, которое индуцирует ток в приёмной катушке внутри смартфона.
+          </p>
+          <div class="mt-4 pt-3 border-t border-white/10 text-xs font-semibold text-sky-400">Связь с теорией: §7, §13</div>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col">
+          <div class="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-400/25 text-purple-400 flex items-center justify-center mb-4">
+            <i data-lucide="radio" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-white text-base mb-2">Радиосвязь, Wi-Fi и настройка станций</h3>
+          <p class="text-sm text-slate-300 leading-relaxed flex-1">
+            Резонанс в LC-контуре позволяет выделить нужную радиочастоту среди тысяч сигналов в эфире: когда частота станции совпадает с f₀ = 1 / (2π√LC), ток сигнала становится максимальным.
+          </p>
+          <div class="mt-4 pt-3 border-t border-white/10 text-xs font-semibold text-sky-400">Связь с теорией: §12</div>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col">
+          <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-400/25 text-rose-400 flex items-center justify-center mb-4">
+            <i data-lucide="flame" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-white text-base mb-2">Индукционные плиты</h3>
+          <p class="text-sm text-slate-300 leading-relaxed flex-1">
+            Высокочастотный переменный ток (20–60 кГц) в катушке под стеклокерамикой создаёт переменное магнитное поле, которое наводит вихревые токи прямо в дне металлической посуды — греется кастрюля, а не конфорка.
+          </p>
+          <div class="mt-4 pt-3 border-t border-white/10 text-xs font-semibold text-sky-400">Связь с теорией: §7, §9</div>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col">
+          <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/25 text-cyan-400 flex items-center justify-center mb-4">
+            <i data-lucide="wind" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-white text-base mb-2">Электромобили, ВЭС и инверторы</h3>
+          <p class="text-sm text-slate-300 leading-relaxed flex-1">
+            Солнечные панели и батареи электромобилей дают постоянный ток, а мощные инверторы преобразуют его в переменный нужной частоты для синхронизации с сетью 50 Гц или управления асинхронным двигателем.
+          </p>
+          <div class="mt-4 pt-3 border-t border-white/10 text-xs font-semibold text-sky-400">Связь с теорией: §11, §14</div>
+        </article>
+      </div>
+
+      <!-- Kazakhstan Major Power Plants Table -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-white">Крупнейшие электростанции Казахстана</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Реальные объекты генерации Единой электроэнергетической системы (ЕЭС) РК</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button data-plant-filter="all" class="plant-filter-btn px-3.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold transition">Все</button>
+            <button data-plant-filter="ТЭС" class="plant-filter-btn px-3.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-slate-300 text-xs font-semibold hover:border-sky-400/40 transition">ТЭС</button>
+            <button data-plant-filter="ГЭС" class="plant-filter-btn px-3.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-slate-300 text-xs font-semibold hover:border-sky-400/40 transition">ГЭС</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-white/5 text-slate-300 text-xs uppercase border-y border-white/10">
+              <tr>
+                <th class="py-3 px-4 font-semibold">Электростанция</th>
+                <th class="py-3 px-4 font-semibold">Тип</th>
+                <th class="py-3 px-4 font-semibold">Уст. мощность</th>
+                <th class="py-3 px-4 font-semibold">Регион</th>
+                <th class="py-3 px-4 font-semibold">Источник энергии</th>
+              </tr>
+            </thead>
+            <tbody id="plants-tbody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-[#04070f] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div>Учебный проект по физике · Глава 3 «Переменный ток» (§7–§14)</div>
+      <div>Данные по энергетике РК: KEGOC, Бюро нацстатистики РК, GOV.KZ (2025–2026)</div>
+    </div>
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. DATA: ALL 8 PARAGRAPHS (§7 - §14)
+    // ============================================================
+    const PARAGRAPHS = [
+      {
+        id: 'p7',
+        num: '§7',
+        title: 'Генератор переменного тока',
+        page: 'стр. 46',
+        simTarget: 'generator',
+        summary: 'Устройство, принцип действия (явление электромагнитной индукции) и вывод уравнения ЭДС индукции при равномерном вращении рамки в магнитном поле.',
+        formulas: [
+          { expr: 'Φ(t) = B · S · cos(ωt)', label: 'Магнитный поток через рамку' },
+          { expr: 'e(t) = -Φ\'(t) = Eₘ · sin(ωt)', label: 'Мгновенное значение ЭДС индукции' },
+          { expr: 'Eₘ = N · B · S · ω', label: 'Амплитуда ЭДС (N — число витков)' },
+          { expr: 'ω = 2πν = 2π / T', label: 'Циклическая частота вращения' }
+        ],
+        blocks: [
+          {
+            heading: 'Принцип действия',
+            text: 'Генератор переменного тока преобразует механическую энергию вращения (турбины ГЭС, ТЭС или ветряка) в электрическую энергию на основе закона электромагнитной индукции Фарадея. При равномерном вращении проводящей рамки в однородном магнитном поле магнитный поток через неё меняется по закону косинуса, а индуцируемая ЭДС — по закону синуса.'
+          },
+          {
+            heading: 'Основные части промышленного генератора',
+            list: [
+              'Статор — неподвижная внешняя часть с обмотками, в которых наводится рабочий переменный ток высокого напряжения (это позволяет снимать ток без скользящих контактов).',
+              'Ротор (индуктор) — вращающийся электромагнит, создающий переменное магнитное поле; получает питание через контактные кольца и щётки.',
+              'Турбина — паровая (на ТЭС/АЭС), гидравлическая (на ГЭС) или ветровая, раскручивающая ротор.'
+            ]
+          }
+        ],
+        svg: `
+          <svg viewBox="0 0 520 170" class="w-full max-w-xl mx-auto h-auto rounded-2xl bg-[#050811] border border-white/10 p-3">
+            <rect x="20" y="35" width="70" height="100" rx="8" fill="#ef4444" opacity="0.85"/>
+            <text x="55" y="92" fill="#fff" font-size="24" font-weight="bold" text-anchor="middle">N</text>
+            <rect x="230" y="35" width="70" height="100" rx="8" fill="#3b82f6" opacity="0.85"/>
+            <text x="265" y="92" fill="#fff" font-size="24" font-weight="bold" text-anchor="middle">S</text>
+            <line x1="95" y1="60" x2="225" y2="60" stroke="#64748b" stroke-dasharray="5,5" stroke-width="1.5"/>
+            <line x1="95" y1="85" x2="225" y2="85" stroke="#64748b" stroke-dasharray="5,5" stroke-width="1.5"/>
+            <line x1="95" y1="110" x2="225" y2="110" stroke="#64748b" stroke-dasharray="5,5" stroke-width="1.5"/>
+            <polygon points="125,52 195,42 195,118 125,128" fill="none" stroke="#fbbf24" stroke-width="4"/>
+            <line x1="160" y1="20" x2="160" y2="150" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <text x="160" y="16" fill="#38bdf8" font-size="11" text-anchor="middle">Ось вращения (ω)</text>
+            <text x="160" y="162" fill="#fbbf24" font-size="11" text-anchor="middle">Вращающаяся рамка (ротор)</text>
+            <path d="M 340 85 Q 365 25 390 85 T 440 85 T 490 85" fill="none" stroke="#fbbf24" stroke-width="3"/>
+            <line x1="330" y1="85" x2="500" y2="85" stroke="#475569" stroke-width="1"/>
+            <text x="415" y="30" fill="#cbd5e1" font-size="12" text-anchor="middle">e(t) = Eₘ sin(ωt)</text>
+          </svg>`
+      },
+      {
+        id: 'p8',
+        num: '§8',
+        title: 'Вынужденные электромагнитные колебания. Переменный ток',
+        page: 'стр. 53',
+        simTarget: 'rlc',
+        summary: 'Переменный ток как вынужденные колебания электронов под действием внешней периодической ЭДС. Амплитудные и действующие значения.',
+        formulas: [
+          { expr: 'u(t) = Uₘ · cos(ωt)', label: 'Гармоническое напряжение' },
+          { expr: 'i(t) = Iₘ · cos(ωt + φ)', label: 'Гармонический ток' },
+          { expr: 'I = Iₘ / √2 ≈ 0,707 · Iₘ', label: 'Действующее значение силы тока' },
+          { expr: 'U = Uₘ / √2 ≈ 0,707 · Uₘ', label: 'Действующее значение напряжения' }
+        ],
+        blocks: [
+          {
+            heading: 'Что такое переменный ток',
+            text: 'Переменный электрический ток — это вынужденные электромагнитные колебания в цепи, при которых сила тока и напряжение периодически изменяются по модулю и направлению с частотой внешнего источника (генератора).'
+          },
+          {
+            heading: 'Действующие (эффективные) значения',
+            text: 'Приборы (амперметры и вольтметры переменного тока) показывают не мгновенные и не амплитудные, а действующие значения. Действующее значение переменного тока равно силе такого постоянного тока, который за один период выделяет в том же проводнике такое же количество теплоты. В бытовой сети Казахстана U = 220 В — это действующее значение, а амплитуда Uₘ = 220 · √2 ≈ 311 В при частоте 50 Гц (период T = 0,02 с).'
+          }
+        ]
+      },
+      {
+        id: 'p9',
+        num: '§9',
+        title: 'Активное и реактивное сопротивления в цепи переменного тока',
+        page: 'стр. 58',
+        simTarget: 'rlc',
+        summary: 'Как ведут себя резистор R, катушка индуктивности L и конденсатор C в цепи переменного тока: формулы сопротивлений и сдвиги фаз.',
+        formulas: [
+          { expr: 'R — активное сопротивление (φ = 0)', label: 'Ток и напряжение совпадают по фазе' },
+          { expr: 'X_L = ωL = 2πνL', label: 'Индуктивное сопротивление (ток отстаёт на π/2)' },
+          { expr: 'X_C = 1 / (ωC) = 1 / (2πνC)', label: 'Ёмкостное сопротивление (ток опережает на π/2)' }
+        ],
+        blocks: [
+          {
+            heading: 'Сравнение элементов R, L и C',
+            table: {
+              headers: ['Элемент', 'Сопротивление', 'Сдвиг фаз φ', 'Зависимость от частоты ν', 'Выделение тепла'],
+              rows: [
+                ['Резистор (R)', 'R = const', '0° (в фазе)', 'Не зависит', 'Да (Q = I²Rt)'],
+                ['Катушка (L)', 'X_L = 2πνL', '+90° (u опережает i)', 'Растёт линейно', 'Нет (обмен с магн. полем)'],
+                ['Конденсатор (C)', 'X_C = 1/(2πνC)', '−90° (i опережает u)', 'Убывает обратно', 'Нет (обмен с электр. полем)']
+              ]
+            }
+          },
+          {
+            heading: 'Физический смысл реактивных сопротивлений',
+            text: 'Катушка препятствует быстрому изменению тока из-за явления самоиндукции — поэтому для постоянного тока (ν = 0) её индуктивное сопротивление равно нулю, а для высоких частот велико. Конденсатор, наоборот, не пропускает постоянный ток (X_C → ∞), но легко пропускает ток высокой частоты за счёт непрерывной перезарядки обкладок.'
+          }
+        ]
+      },
+      {
+        id: 'p10',
+        num: '§10',
+        title: 'Закон Ома для последовательной электрической цепи переменного тока',
+        page: 'стр. 65',
+        simTarget: 'rlc',
+        summary: 'Метод векторных диаграмм, полное сопротивление (импеданс) Z и сдвиг фаз φ между общим напряжением и силой тока.',
+        formulas: [
+          { expr: 'Z = √(R² + (X_L - X_C)²)', label: 'Полное сопротивление цепи (импеданс)' },
+          { expr: 'I = U / Z', label: 'Закон Ома для цепи переменного тока' },
+          { expr: 'U = √(U_R² + (U_L - U_C)²)', label: 'Сложение напряжений по векторной диаграмме' },
+          { expr: 'tg φ = (X_L - X_C) / R', label: 'Сдвиг фаз между напряжением и током' }
+        ],
+        blocks: [
+          {
+            heading: 'Почему напряжения нельзя складывать просто арифметически?',
+            text: 'В последовательной RLC-цепи сила тока одинакова во всех элементах, но напряжения на R, L и C сдвинуты по фазе друг относительно друга: U_L опережает ток на 90°, а U_C отстаёт от тока на 90° (то есть U_L и U_C находятся в противофазе). Поэтому их складывают геометрически — по правилу сложения векторов (векторная диаграмма).'
+          },
+          {
+            heading: 'Характер цепи',
+            list: [
+              'Если X_L > X_C, сдвиг фаз φ > 0 — цепь имеет индуктивный характер (напряжение опережает ток).',
+              'Если X_L < X_C, сдвиг фаз φ < 0 — цепь имеет ёмкостный характер (ток опережает напряжение).',
+              'Если X_L = X_C, сдвиг фаз φ = 0 — наступает резонанс напряжений.'
+            ]
+          }
+        ],
+        svg: `
+          <svg viewBox="0 0 420 180" class="w-full max-w-md mx-auto h-auto rounded-2xl bg-[#050811] border border-white/10 p-3">
+            <line x1="60" y1="120" x2="360" y2="120" stroke="#22d3ee" stroke-width="2.5"/>
+            <polygon points="360,120 350,115 350,125" fill="#22d3ee"/>
+            <text x="355" y="138" fill="#22d3ee" font-size="12" text-anchor="end">Ось тока I, U_R</text>
+            <line x1="60" y1="120" x2="60" y2="30" stroke="#38bdf8" stroke-width="2.5"/>
+            <polygon points="60,30 55,40 65,40" fill="#38bdf8"/>
+            <text x="70" y="38" fill="#38bdf8" font-size="12">U_L (+90°)</text>
+            <line x1="60" y1="120" x2="60" y2="165" stroke="#c084fc" stroke-width="2.5"/>
+            <polygon points="60,165 55,155 65,155" fill="#c084fc"/>
+            <text x="70" y="165" fill="#c084fc" font-size="12">U_C (−90°)</text>
+            <line x1="60" y1="120" x2="230" y2="120" stroke="#60a5fa" stroke-width="4"/>
+            <line x1="230" y1="120" x2="230" y2="55" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
+            <line x1="60" y1="120" x2="230" y2="55" stroke="#fbbf24" stroke-width="3.5"/>
+            <polygon points="230,55 219,54 223,64" fill="#fbbf24"/>
+            <text x="155" y="75" fill="#fbbf24" font-size="13" font-weight="bold">U = I·Z</text>
+            <text x="135" y="112" fill="#fbbf24" font-size="12">φ</text>
+            <text x="238" y="92" fill="#cbd5e1" font-size="11">U_L − U_C</text>
+          </svg>`
+      },
+      {
+        id: 'p11',
+        num: '§11',
+        title: 'Мощность цепи переменного тока',
+        page: 'стр. 70',
+        simTarget: 'rlc',
+        summary: 'Активная, реактивная и полная мощность. Коэффициент мощности cos φ и его значение в промышленности.',
+        formulas: [
+          { expr: 'P = U · I · cos φ = I² · R', label: 'Средняя (активная) мощность, Вт' },
+          { expr: 'cos φ = R / Z', label: 'Коэффициент мощности' },
+          { expr: 'S = U · I', label: 'Полная мощность, В·А' },
+          { expr: 'Q = U · I · sin φ', label: 'Реактивная мощность, вар' }
+        ],
+        blocks: [
+          {
+            heading: 'Активная и реактивная мощность',
+            text: 'В идеальных катушке и конденсаторе энергия не превращается в тепло: четверть периода она поступает из сети в магнитное или электрическое поле, а следующую четверть периода возвращается обратно в сеть. Полезная работа и нагрев совершаются только на активном сопротивлении R, поэтому средняя мощность зависит от множителя cos φ.'
+          },
+          {
+            heading: 'Зачем повышают cos φ на заводах?',
+            text: 'При низком коэффициенте мощности (например, из-за большого числа электродвигателей с индуктивной нагрузкой) для передачи той же полезной мощности P требуется больший ток I = P / (U · cos φ). Это вызывает лишний нагрев проводов и перегрузку генераторов. Чтобы приблизить cos φ к 1 (обычно 0,9–0,95), параллельно двигателям подключают батареи конденсаторов.'
+          }
+        ]
+      },
+      {
+        id: 'p12',
+        num: '§12',
+        title: 'Резонанс напряжений в электрической цепи',
+        page: 'стр. 75',
+        simTarget: 'rlc',
+        summary: 'Условие резонанса в последовательной RLC-цепи, формула Томсона, резкий рост тока и напряжений на L и C.',
+        formulas: [
+          { expr: 'X_L = X_C  ⇒  ω₀L = 1 / (ω₀C)', label: 'Условие резонанса напряжений' },
+          { expr: 'ω₀ = 1 / √(L · C)', label: 'Резонансная циклическая частота' },
+          { expr: 'f₀ = 1 / (2π · √(L · C))', label: 'Резонансная частота (формула Томсона)' },
+          { expr: 'Zₘᵢₙ = R,  Iₘₐₓ = U / R,  cos φ = 1', label: 'Свойства цепи при резонансе' }
+        ],
+        blocks: [
+          {
+            heading: 'Что происходит при резонансе?',
+            list: [
+              'Индуктивное и ёмкостное сопротивления полностью компенсируют друг друга (X_L − X_C = 0).',
+              'Полное сопротивление Z падает до минимума (Z = R), а сила тока I достигает максимального значения.',
+              'Сдвиг фаз φ = 0: вся энергия источника расходуется на активном сопротивлении.',
+              'Напряжения на катушке U_L и конденсаторе U_C равны по модулю, противоположны по фазе и при малом R могут в десятки раз превышать напряжение источника U!'
+            ]
+          },
+          {
+            heading: 'Польза и опасность',
+            text: 'Резонанс лежит в основе настройки радиоприёмников и телевизоров на нужную станцию. Однако в силовых электросетях и кабелях случайный резонанс напряжений опасен: резкий скачок U_L и U_C способен пробить изоляцию и вывести оборудование из строя.'
+          }
+        ]
+      },
+      {
+        id: 'p13',
+        num: '§13',
+        title: 'Производство, передача и использование электрической энергии. Трансформатор',
+        page: 'стр. 79',
+        simTarget: 'transformer',
+        summary: 'Устройство трансформатора, коэффициент трансформации и физическая причина передачи энергии по высоковольтным ЛЭП.',
+        formulas: [
+          { expr: 'k = N₁ / N₂ = U₁ / U₂ ≈ I₂ / I₁', label: 'Коэффициент трансформации (для идеального)' },
+          { expr: 'η = (P₂ / P₁) · 100%', label: 'КПД трансформатора (обычно 96–99%)' },
+          { expr: 'P_пот = I² · R_л = (P² / U²) · R_л', label: 'Тепловые потери в линии электропередачи' }
+        ],
+        blocks: [
+          {
+            heading: 'Устройство и виды трансформаторов',
+            text: 'Трансформатор состоит из замкнутого стального сердечника (собранного из изолированных пластин для уменьшения вихревых токов Фуко) и двух катушек — первичной (N₁ витков) и вторичной (N₂ витков). Если k < 1 (N₂ > N₁), трансформатор повышающий; если k > 1 (N₂ < N₁) — понижающий.'
+          },
+          {
+            heading: 'Почему ЛЭП работают под высоким напряжением?',
+            text: 'Тепловые потери в проводах пропорциональны квадрату силы тока: P_пот = I² · R_л. Повысив напряжение на электростанции в n раз (например, с 10 кВ до 500 кВ, в 50 раз), мы уменьшаем ток в линии в 50 раз, а потери энергии на нагрев проводов — в 50² = 2500 раз! У потребителей напряжение ступенчато понижают обратно до 380/220 В.'
+          }
+        ],
+        svg: `
+          <svg viewBox="0 0 560 130" class="w-full h-auto rounded-2xl bg-[#050811] border border-white/10 p-3">
+            <rect x="12" y="38" width="90" height="54" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="57" y="61" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Электростанция</text>
+            <text x="57" y="79" fill="#38bdf8" font-size="10" text-anchor="middle">10–20 кВ</text>
+            <line x1="102" y1="65" x2="138" y2="65" stroke="#64748b" stroke-width="2"/>
+            <rect x="138" y="38" width="95" height="54" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+            <text x="185" y="61" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Повыш. трансф.</text>
+            <text x="185" y="79" fill="#fbbf24" font-size="10" text-anchor="middle">220–500 кВ</text>
+            <line x1="233" y1="65" x2="328" y2="65" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6,4"/>
+            <text x="280" y="52" fill="#fbbf24" font-size="10.5" font-weight="bold" text-anchor="middle">ЛЭП (малый ток)</text>
+            <rect x="328" y="38" width="95" height="54" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+            <text x="375" y="61" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Пониж. подст.</text>
+            <text x="375" y="79" fill="#34d399" font-size="10" text-anchor="middle">10 кВ → 0,4 кВ</text>
+            <line x1="423" y1="65" x2="455" y2="65" stroke="#64748b" stroke-width="2"/>
+            <rect x="455" y="38" width="92" height="54" rx="8" fill="#0f172a" stroke="#c084fc" stroke-width="2"/>
+            <text x="501" y="61" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Потребитель</text>
+            <text x="501" y="79" fill="#c084fc" font-size="10" text-anchor="middle">220 В / 50 Гц</text>
+          </svg>`
+      },
+      {
+        id: 'p14',
+        num: '§14',
+        title: 'Производство и использование электрической энергии в Казахстане и в мире',
+        page: 'стр. 88',
+        simTarget: 'transformer',
+        summary: 'Современная структура генерации электроэнергии в Республике Казахстан, развитие ВИЭ и глобальные лидеры мировой энергетики.',
+        formulas: [
+          { expr: '123,1 млрд кВт·ч', label: 'Выработка электроэнергии в РК в 2025 г. (KEGOC)' },
+          { expr: '25 314,2 МВт', label: 'Установленная мощность 233 электростанций РК' },
+          { expr: '7% (2025) → 8,5% (2026)', label: 'Доля ВИЭ (без крупных ГЭС) в выработке РК' }
+        ],
+        blocks: [
+          {
+            heading: 'Электроэнергетика Казахстана',
+            text: 'Единая электроэнергетическая система (ЕЭС) Казахстана управляется системным оператором АО «KEGOC». По данным KEGOC и Правительства РК, в 2025 году выработка электроэнергии в стране достигла 123,1 млрд кВт·ч (+4,4% к 2024 году), а потребление составило 124,6 млрд кВт·ч при пиковой нагрузке 17 273 МВт. Основу генерации составляют тепловые электростанции (ТЭС — около 78% установленной мощности, включая крупнейшую угольную Экибастузскую ГРЭС-1 на 4 000 МВт), гидроэлектростанции на Иртыше, Или и Чарыне (11,2%), а также быстрорастущие ветряные (ВЭС) и солнечные (СЭС) станции.'
+          },
+          {
+            heading: 'Курс на «зелёную» энергетику и мировые тренды',
+            text: 'По данным Бюро национальной статистики РК, за 10 лет (2015–2025) производство энергии из ВИЭ в Казахстане выросло более чем в 16 раз, а за 3 квартала 2026 года доля ВИЭ достигла 8,5% (мощность — 3,7 ГВт: 2 ГВт ВЭС, 1,3 ГВт СЭС, 313 МВт малых ГЭС). В мире, по данным ЕАБР и Ember, доля ВИЭ с учётом ГЭС достигла 34,3%, впервые обогнав уголь (33,2%), а крупнейшими производителями электроэнергии остаются Китай (10 087 ТВт·ч) и США (4 635 ТВт·ч).'
+          }
+        ],
+        hasEnergyCharts: true
+      }
+    ];
+
+    // ============================================================
+    // 2. DATA: PROBLEMS, QUIZ, POWER PLANTS
+    // ============================================================
+    const PROBLEMS = [
+      {
+        id: 'pr1',
+        cat: 'gen',
+        tag: '§7–§8 · Генератор',
+        title: 'Уравнение ЭДС и действующее напряжение',
+        statement: 'ЭДС переменного тока изменяется по закону e(t) = 311·sin(100πt) В. Найдите амплитуду ЭДС, действующее значение напряжения, частоту и период колебаний.',
+        given: 'Eₘ = 311 В; ω = 100π рад/с',
+        formulas: 'U = Eₘ / √2;  ν = ω / (2π);  T = 1 / ν',
+        solution: [
+          '1) Амплитуда ЭДС равна множителю перед синусом: Eₘ = 311 В.',
+          '2) Действующее значение: U = 311 / 1,414 ≈ 220 В.',
+          '3) Частота: ν = 100π / (2π) = 50 Гц.',
+          '4) Период: T = 1 / 50 = 0,02 с (20 мс).'
+        ],
+        answer: 'Eₘ = 311 В; U ≈ 220 В; ν = 50 Гц; T = 0,02 с.'
+      },
+      {
+        id: 'pr2',
+        cat: 'rlc',
+        tag: '§9–§10 · Закон Ома для RLC',
+        title: 'Полное сопротивление и ток в последовательной цепи',
+        statement: 'В цепь переменного тока с действующим напряжением 220 В и частотой 50 Гц последовательно включены резистор R = 30 Ом, катушка L = 0,25 Гн и конденсатор C = 80 мкФ. Найдите полное сопротивление Z и силу тока I.',
+        given: 'U = 220 В; ν = 50 Гц; R = 30 Ом; L = 0,25 Гн; C = 80·10⁻⁶ Ф',
+        formulas: 'X_L = 2πνL;  X_C = 1/(2πνC);  Z = √(R² + (X_L − X_C)²);  I = U / Z',
+        solution: [
+          '1) X_L = 2 · 3,14 · 50 · 0,25 ≈ 78,5 Ом.',
+          '2) X_C = 1 / (2 · 3,14 · 50 · 80·10⁻⁶) ≈ 39,8 Ом.',
+          '3) Z = √(30² + (78,5 − 39,8)²) = √(900 + 1497,7) ≈ 49,0 Ом.',
+          '4) I = 220 / 49,0 ≈ 4,49 А.'
+        ],
+        answer: 'Z ≈ 49,0 Ом; I ≈ 4,49 А.'
+      },
+      {
+        id: 'pr3',
+        cat: 'rlc',
+        tag: '§11 · Мощность переменного тока',
+        title: 'Активная мощность и коэффициент мощности',
+        statement: 'В цепи из предыдущей задачи (U = 220 В, R = 30 Ом, Z = 49,0 Ом, I = 4,49 А) найдите коэффициент мощности cos φ и среднюю активную мощность P.',
+        given: 'U = 220 В; I = 4,49 А; R = 30 Ом; Z = 49,0 Ом',
+        formulas: 'cos φ = R / Z;  P = U · I · cos φ = I² · R',
+        solution: [
+          '1) Коэффициент мощности: cos φ = 30 / 49,0 ≈ 0,612.',
+          '2) Активная мощность: P = 220 · 4,49 · 0,612 ≈ 605 Вт.',
+          '3) Проверка через I²R: P = 4,49² · 30 ≈ 605 Вт.'
+        ],
+        answer: 'cos φ ≈ 0,61; P ≈ 605 Вт.'
+      },
+      {
+        id: 'pr4',
+        cat: 'res',
+        tag: '§12 · Резонанс напряжений',
+        title: 'Расчёт резонансной частоты контура',
+        statement: 'Последовательная цепь содержит катушку индуктивностью L = 40 мГн и конденсатор ёмкостью C = 10 мкФ. При какой частоте в цепи наступит резонанс напряжений?',
+        given: 'L = 40·10⁻³ Гн; C = 10·10⁻⁶ Ф',
+        formulas: 'f₀ = 1 / (2π · √(L · C))',
+        solution: [
+          '1) Произведение L·C = 40·10⁻³ · 10·10⁻⁶ = 4·10⁻⁷ с².',
+          '2) √(L·C) = √(40·10⁻⁸) ≈ 6,325·10⁻⁴ с.',
+          '3) f₀ = 1 / (2 · 3,1416 · 6,325·10⁻⁴) ≈ 251,6 Гц.'
+        ],
+        answer: 'f₀ ≈ 252 Гц.'
+      },
+      {
+        id: 'pr5',
+        cat: 'res',
+        tag: '§13 · Трансформатор',
+        title: 'Понижающий трансформатор и сила тока',
+        statement: 'Первичная обмотка трансформатора имеет 1100 витков и подключена к сети 220 В. Сколько витков нужно во вторичной обмотке, чтобы получить 12 В? Каков ток в первичной обмотке, если вторичная питает нагрузку током 5,5 А (КПД = 100%)?',
+        given: 'N₁ = 1100; U₁ = 220 В; U₂ = 12 В; I₂ = 5,5 А',
+        formulas: 'N₁ / N₂ = U₁ / U₂;  U₁ · I₁ = U₂ · I₂',
+        solution: [
+          '1) N₂ = N₁ · (U₂ / U₁) = 1100 · (12 / 220) = 60 витков.',
+          '2) I₁ = I₂ · (U₂ / U₁) = 5,5 · (12 / 220) = 0,3 А.'
+        ],
+        answer: 'N₂ = 60 витков; I₁ = 0,3 А.'
+      },
+      {
+        id: 'pr6',
+        cat: 'gen',
+        tag: '§7 · ЭДС генератора',
+        title: 'Амплитуда ЭДС вращающейся рамки',
+        statement: 'Рамка из 100 витков площадью 200 см² равномерно вращается с частотой 50 Гц в однородном магнитном поле с индукцией B = 0,1 Тл. Найдите амплитуду ЭДС индукции.',
+        given: 'N = 100; S = 0,02 м²; ν = 50 Гц; B = 0,1 Тл',
+        formulas: 'Eₘ = N · B · S · 2πν',
+        solution: [
+          '1) Циклическая частота: ω = 2 · 3,14 · 50 = 314 рад/с.',
+          '2) Eₘ = 100 · 0,1 · 0,02 · 314 = 62,8 В.'
+        ],
+        answer: 'Eₘ ≈ 62,8 В.'
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Какое физическое явление лежит в основе работы генератора переменного тока (§7)?',
+        options: ['Явление электростатической индукции', 'Явление электромагнитной индукции', 'Фотоэффект', 'Термоэлектронная эмиссия'],
+        correct: 1,
+        explain: 'При вращении рамки в магнитном поле меняется магнитный поток Φ(t), что вызывает ЭДС индукции по закону Фарадея.'
+      },
+      {
+        q: 'Если амплитудное значение напряжения в сети равно 311 В, то чему равно его действующее значение (§8)?',
+        options: ['311 В', '155,5 В', '220 В', '440 В'],
+        correct: 2,
+        explain: 'U = Uₘ / √2 ≈ 311 / 1,414 ≈ 220 В.'
+      },
+      {
+        q: 'Как изменяется индуктивное сопротивление катушки X_L при увеличении частоты тока в 2 раза (§9)?',
+        options: ['Увеличивается в 2 раза', 'Уменьшается в 2 раза', 'Увеличивается в 4 раза', 'Не изменяется'],
+        correct: 0,
+        explain: 'X_L = 2πνL прямо пропорционально частоте ν.'
+      },
+      {
+        q: 'Каков сдвиг фаз между током и напряжением на идеальном конденсаторе (§9)?',
+        options: ['Ток и напряжение в фазе', 'Ток отстаёт от напряжения на π/2', 'Ток опережает напряжение на π/2', 'Они в противофазе (π)'],
+        correct: 2,
+        explain: 'В цепи с конденсатором ток опережает напряжение по фазе на π/2 (90°).'
+      },
+      {
+        q: 'По какой формуле определяется полное сопротивление Z последовательной RLC-цепи (§10)?',
+        options: ['Z = R + X_L + X_C', 'Z = √(R² + (X_L + X_C)²)', 'Z = √(R² + (X_L − X_C)²)', 'Z = R · (X_L − X_C)'],
+        correct: 2,
+        explain: 'Векторы U_L и U_C направлены противоположно и перпендикулярно U_R, поэтому Z = √(R² + (X_L − X_C)²).'
+      },
+      {
+        q: 'Чему равна средняя мощность, потребляемая идеальной катушкой индуктивности за период (§11)?',
+        options: ['I² · X_L', 'U · I', 'Нулю', 'U² / (2X_L)'],
+        correct: 2,
+        explain: 'Поскольку φ = 90°, cos φ = 0, поэтому активная мощность P = U·I·cos 90° = 0.'
+      },
+      {
+        q: 'Какое условие соответствует резонансу напряжений в последовательной RLC-цепи (§12)?',
+        options: ['R = X_L', 'X_L = X_C', 'X_L = 0', 'U_R = 0'],
+        correct: 1,
+        explain: 'При X_L = X_C реактивные сопротивления компенсируют друг друга, Z = R минимально, а ток максимален.'
+      },
+      {
+        q: 'Во сколько раз уменьшатся тепловые потери в ЛЭП, если повысить напряжение передачи в 10 раз при той же мощности (§13)?',
+        options: ['В 10 раз', 'В 20 раз', 'В 100 раз', 'Не изменятся'],
+        correct: 2,
+        explain: 'Ток уменьшается в 10 раз (I = P/U), а потери P_пот = I²·R_л — в 10² = 100 раз.'
+      },
+      {
+        q: 'Коэффициент трансформации равен k = 0,2. Какой это трансформатор (§13)?',
+        options: ['Понижающий (в 5 раз)', 'Повышающий (в 5 раз)', 'Разделительный', 'Постоянного тока'],
+        correct: 1,
+        explain: 'k = U₁/U₂ = 0,2 ⇒ U₂ = 5·U₁, значит трансформатор повышающий в 5 раз.'
+      },
+      {
+        q: 'Какой тип электростанций обеспечивает наибольшую долю установленной мощности в Казахстане (§14)?',
+        options: ['Гидроэлектростанции (ГЭС)', 'Солнечные электростанции (СЭС)', 'Тепловые электростанции (ТЭС)', 'Ветряные электростанции (ВЭС)'],
+        correct: 2,
+        explain: 'По данным KEGOC, тепловые электростанции (ТЭС) составляют около 78% установленной мощности энергосистемы РК.'
+      }
+    ];
+
+    const KZ_PLANTS = [
+      { name: 'Экибастузская ГРЭС-1 им. Б. Нуржанова', type: 'ТЭС', power: '4 000 МВт', region: 'Павлодарская обл.', source: 'Уголь (крупнейшая в РК)' },
+      { name: 'Шульбинская ГЭС', type: 'ГЭС', power: '702 МВт', region: 'Абайская обл.', source: 'Река Иртыш' },
+      { name: 'Бухтарминская ГЭС', type: 'ГЭС', power: '675 МВт', region: 'ВКО', source: 'Река Иртыш' },
+      { name: 'Алматинская ТЭЦ-2', type: 'ТЭС', power: '510 МВт', region: 'г. Алматы', source: 'Уголь (перевод на газ)' },
+      { name: 'Усть-Каменогорская ГЭС', type: 'ГЭС', power: '367,8 МВт', region: 'ВКО', source: 'Река Иртыш' },
+      { name: 'Капшагайская ГЭС им. Ш. Чокина', type: 'ГЭС', power: '364 МВт', region: 'Алматинская обл.', source: 'Река Или' },
+      { name: 'Мойнакская ГЭС', type: 'ГЭС', power: '300 МВт', region: 'Алматинская обл.', source: 'Река Чарын' }
+    ];
+
+    // ============================================================
+    // 3. STATE, HERO WAVE & NAVIGATION
+    // ============================================================
+    let activeSection = 'theory';
+    let activeParagraphIdx = 0;
+    let activeSimTab = 'rlc';
+    let activePracTab = 'problems';
+    let rlcPaused = false;
+    let genPaused = false;
+    let simAnimId = null;
+    let heroAnimId = null;
+    let simTime = 0;
+    let heroTime = 0;
+    let kzChartInstance = null;
+    let worldChartInstance = null;
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function startHeroWave() {
+      const c = document.getElementById('hero-wave-canvas');
+      if (!c) return;
+      function resizeHero() {
+        const rect = c.parentElement.getBoundingClientRect();
+        c.width = Math.max(1, Math.floor(rect.width));
+        c.height = Math.max(1, Math.floor(rect.height));
+      }
+      resizeHero();
+      window.addEventListener('resize', resizeHero);
+
+      const ctx = c.getContext('2d');
+      if (heroAnimId) cancelAnimationFrame(heroAnimId);
+
+      function draw() {
+        heroTime += 0.015;
+        const W = c.width, H = c.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Wave 1: Cyan current wave
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
+        ctx.lineWidth = 2;
+        for (let x = 0; x <= W; x += 6) {
+          const y = H * 0.56 + Math.sin(x * 0.009 - heroTime) * (H * 0.22);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Wave 2: Amber voltage wave
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.2)';
+        ctx.lineWidth = 2;
+        for (let x = 0; x <= W; x += 6) {
+          const y = H * 0.52 + Math.sin(x * 0.009 - heroTime + 1.1) * (H * 0.16);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        heroAnimId = requestAnimationFrame(draw);
+      }
+      heroAnimId = requestAnimationFrame(draw);
+    }
+
+    function switchSection(sectionName) {
+      activeSection = sectionName;
+      document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('section-' + sectionName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.section === sectionName);
+      });
+
+      document.getElementById('mobile-menu').classList.add('hidden');
+
+      if (sectionName === 'simulator') {
+        resizeSimCanvases();
+        startSimLoop();
+        updateTransformer();
+      } else {
+        stopSimLoop();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ============================================================
+    // 4. THEORY RENDERER (§7 - §14)
+    // ============================================================
+    function renderParagraphNav() {
+      const nav = document.getElementById('paragraph-nav');
+      nav.innerHTML = PARAGRAPHS.map((p, idx) => `
+        <button data-pidx="${idx}" class="para-btn ${idx === activeParagraphIdx ? 'active' : ''} w-full text-left px-3 py-2.5 rounded-xl transition flex items-start gap-2.5">
+          <span class="shrink-0 text-xs font-bold font-mono px-2 py-0.5 rounded-md ${idx === activeParagraphIdx ? 'bg-sky-500 text-slate-950' : 'bg-white/10 text-slate-300'}">${p.num}</span>
+          <span class="text-xs sm:text-sm leading-snug">${p.title}</span>
+        </button>
+      `).join('');
+
+      nav.querySelectorAll('.para-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeParagraphIdx = Number(btn.dataset.pidx);
+          renderParagraphNav();
+          renderParagraphContent();
+        });
+      });
+    }
+
+    function renderParagraphContent() {
+      const p = PARAGRAPHS[activeParagraphIdx];
+      const container = document.getElementById('paragraph-content');
+
+      if (kzChartInstance) { kzChartInstance.destroy(); kzChartInstance = null; }
+      if (worldChartInstance) { worldChartInstance.destroy(); worldChartInstance = null; }
+
+      const formulasHtml = p.formulas.map(f => `
+        <div class="formula-box rounded-xl px-4 py-3.5">
+          <div class="text-sm sm:text-base font-bold font-mono text-white tracking-wide">${f.expr}</div>
+          <div class="text-xs text-sky-200/80 mt-1">${f.label}</div>
+        </div>
+      `).join('');
+
+      const blocksHtml = p.blocks.map(b => {
+        let inner = '';
+        if (b.text) inner += `<p class="text-sm sm:text-base text-slate-300 leading-relaxed">${b.text}</p>`;
+        if (b.list) {
+          inner += `<ul class="list-disc pl-5 space-y-2 text-sm sm:text-base text-slate-300 leading-relaxed">` +
+            b.list.map(item => `<li>${item}</li>`).join('') + `</ul>`;
+        }
+        if (b.table) {
+          inner += `
+            <div class="overflow-x-auto mt-2">
+              <table class="w-full text-xs sm:text-sm text-left border border-white/10 rounded-xl overflow-hidden">
+                <thead class="bg-white/5 text-sky-300">
+                  <tr>${b.table.headers.map(h => `<th class="py-2.5 px-3 font-semibold">${h}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-white/10">
+                  ${b.table.rows.map(row => `<tr class="bg-slate-950/40">${row.map((cell, ci) => `<td class="py-2.5 px-3 ${ci === 0 ? 'font-semibold text-white' : 'text-slate-300'}">${cell}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>`;
+        }
+        return `
+          <div class="space-y-2.5">
+            <h3 class="text-base sm:text-lg font-bold text-white">${b.heading}</h3>
+            ${inner}
+          </div>`;
+      }).join('');
+
+      const chartsHtml = p.hasEnergyCharts ? `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+          <div class="bg-slate-950/60 rounded-2xl border border-white/10 p-4">
+            <div class="text-sm font-bold text-white mb-1">Установленная мощность РК (25 314 МВт)</div>
+            <div class="text-xs text-slate-400 mb-3">Источник: KEGOC (на 1 января 2025 г.)</div>
+            <div class="relative h-64"><canvas id="kz-energy-chart"></canvas></div>
+          </div>
+          <div class="bg-slate-950/60 rounded-2xl border border-white/10 p-4">
+            <div class="text-sm font-bold text-white mb-1">Мировые лидеры выработки (ТВт·ч, 2024)</div>
+            <div class="text-xs text-slate-400 mb-3">Источник: Statistical Review of World Energy</div>
+            <div class="relative h-64"><canvas id="world-energy-chart"></canvas></div>
+          </div>
+        </div>
+      ` : '';
+
+      container.innerHTML = `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-extrabold font-mono">${p.num}</span>
+                <span class="text-xs text-slate-400 font-medium">Учебник · ${p.page}</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${p.title}</h2>
+            </div>
+            <button id="open-topic-sim-btn" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="activity" class="w-4 h-4 text-amber-400"></i> Открыть симулятор по теме
+            </button>
+          </div>
+
+          <p class="text-sm sm:text-base text-slate-200 bg-white/5 border border-white/10 rounded-xl p-4 leading-relaxed">
+            ${p.summary}
+          </p>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Ключевые формулы и показатели</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${formulasHtml}
+            </div>
+          </div>
+
+          ${p.svg ? `<div class="pt-1">${p.svg}</div>` : ''}
+
+          <div class="space-y-5">
+            ${blocksHtml}
+          </div>
+
+          ${chartsHtml}
+
+          <div class="flex items-center justify-between pt-5 border-t border-white/10">
+            <button id="prev-para-btn" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-sm font-semibold text-slate-200 disabled:opacity-35 transition" ${activeParagraphIdx === 0 ? 'disabled' : ''}>
+              ← Предыдущий
+            </button>
+            <span class="text-xs font-mono text-slate-400">${activeParagraphIdx + 1} / ${PARAGRAPHS.length}</span>
+            <button id="next-para-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-sm font-semibold disabled:opacity-35 transition" ${activeParagraphIdx === PARAGRAPHS.length - 1 ? 'disabled' : ''}>
+              Следующий →
+            </button>
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+
+      document.getElementById('open-topic-sim-btn').addEventListener('click', () => {
+        switchSimTab(p.simTarget);
+        switchSection('simulator');
+      });
+
+      const prevBtn = document.getElementById('prev-para-btn');
+      const nextBtn = document.getElementById('next-para-btn');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          if (activeParagraphIdx > 0) {
+            activeParagraphIdx--;
+            renderParagraphNav();
+            renderParagraphContent();
+          }
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (activeParagraphIdx < PARAGRAPHS.length - 1) {
+            activeParagraphIdx++;
+            renderParagraphNav();
+            renderParagraphContent();
+          }
+        });
+      }
+
+      if (p.hasEnergyCharts) {
+        initEnergyCharts();
+      }
+    }
+
+    function initEnergyCharts() {
+      const kzCtx = document.getElementById('kz-energy-chart');
+      const wCtx = document.getElementById('world-energy-chart');
+      if (kzCtx && typeof Chart !== 'undefined') {
+        kzChartInstance = new Chart(kzCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['ТЭС (уголь/газ)', 'ГЭС', 'ВЭС (ветер)', 'СЭС (солнце)'],
+            datasets: [{
+              data: [19740.8, 2830.0, 1525.7, 1216.6],
+              backgroundColor: ['#475569', '#0ea5e9', '#10b981', '#f59e0b'],
+              borderWidth: 2,
+              borderColor: '#060913'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+      if (wCtx && typeof Chart !== 'undefined') {
+        worldChartInstance = new Chart(wCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Китай', 'США', 'Индия', 'Россия', 'Япония', 'Бразилия'],
+            datasets: [{
+              label: 'ТВт·ч (2024)',
+              data: [10087, 4635, 2030, 1209, 1016, 746],
+              backgroundColor: '#38bdf8',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+              x: { ticks: { color: '#cbd5e1' }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // ============================================================
+    // 5. SIMULATORS (RLC, GENERATOR, TRANSFORMER)
+    // ============================================================
+    function switchSimTab(tabName) {
+      activeSimTab = tabName;
+      document.querySelectorAll('.sim-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById('sim-panel-' + tabName);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.sim-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sim === tabName);
+      });
+
+      resizeSimCanvases();
+      if (tabName === 'transformer') {
+        updateTransformer();
+      }
+    }
+
+    function resizeSimCanvases() {
+      ['rlc-osc-canvas', 'rlc-phasor-canvas', 'gen-canvas', 'tr-canvas'].forEach(id => {
+        const c = document.getElementById(id);
+        if (!c || !c.parentElement) return;
+        const rect = c.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          c.width = Math.floor(rect.width);
+          c.height = Math.floor(rect.height);
+        }
+      });
+    }
+
+    function getRlcParams() {
+      const Um = Number(document.getElementById('sl-um').value);
+      const f = Number(document.getElementById('sl-freq').value);
+      const R = Number(document.getElementById('sl-r').value);
+      const L = Number(document.getElementById('sl-l').value) * 1e-3;
+      const C = Number(document.getElementById('sl-c').value) * 1e-6;
+      const omega = 2 * Math.PI * f;
+      const XL = omega * L;
+      const XC = 1 / Math.max(omega * C, 1e-9);
+      const Z = Math.sqrt(R * R + Math.pow(XL - XC, 2));
+      const Im = Um / Math.max(Z, 1e-6);
+      const Ueff = Um / Math.SQRT2;
+      const Ieff = Im / Math.SQRT2;
+      const phi = Math.atan2(XL - XC, R);
+      const cosPhi = R / Math.max(Z, 1e-6);
+      const P = Ueff * Ieff * cosPhi;
+      const f0 = 1 / (2 * Math.PI * Math.sqrt(Math.max(L * C, 1e-12)));
+      return { Um, f, R, L, C, omega, XL, XC, Z, Im, Ueff, Ieff, phi, cosPhi, P, f0 };
+    }
+
+    function updateRlcReadouts() {
+      const p = getRlcParams();
+      document.getElementById('val-um').textContent = `${p.Um} В`;
+      document.getElementById('val-freq').textContent = `${p.f} Гц`;
+      document.getElementById('val-r').textContent = `${p.R} Ом`;
+      document.getElementById('val-l').textContent = `${(p.L * 1000).toFixed(0)} мГн`;
+      document.getElementById('val-c').textContent = `${(p.C * 1e6).toFixed(0)} мкФ`;
+
+      document.getElementById('out-z').textContent = `${p.Z.toFixed(1)} Ом`;
+      document.getElementById('out-xl-xc').innerHTML = `X<sub>L</sub>=${p.XL.toFixed(1)} · X<sub>C</sub>=${p.XC.toFixed(1)}`;
+      document.getElementById('out-i').textContent = `${p.Ieff.toFixed(2)} А`;
+      document.getElementById('out-im').innerHTML = `I<sub>m</sub> = ${p.Im.toFixed(2)} А`;
+      document.getElementById('out-p').textContent = `${p.P.toFixed(0)} Вт`;
+      document.getElementById('out-cosphi').textContent = `cos φ = ${p.cosPhi.toFixed(2)}`;
+      document.getElementById('out-f0').textContent = `${p.f0.toFixed(1)} Гц`;
+      document.getElementById('out-u-eff').innerHTML = `U<sub>д</sub> = ${p.Ueff.toFixed(0)} В`;
+
+      const deg = (p.phi * 180 / Math.PI).toFixed(1);
+      document.getElementById('phasor-angle-badge').textContent = `φ = ${deg}°`;
+
+      const banner = document.getElementById('resonance-banner');
+      const relDiff = Math.abs(p.f - p.f0) / Math.max(p.f0, 1);
+      if (relDiff < 0.04) {
+        banner.className = 'p-3.5 rounded-xl border text-xs leading-relaxed bg-emerald-500/15 border-emerald-400/40 text-emerald-200 font-medium';
+        banner.innerHTML = `<strong>Резонанс напряжений!</strong> X<sub>L</sub> ≈ X<sub>C</sub>, сдвиг фаз φ ≈ 0°, ток в цепи максимальный (${p.Ieff.toFixed(2)} А).`;
+      } else if (p.XL > p.XC) {
+        banner.className = 'p-3.5 rounded-xl border text-xs leading-relaxed bg-amber-500/15 border-amber-400/35 text-amber-200';
+        banner.innerHTML = `<strong>Индуктивный характер цепи (X<sub>L</sub> &gt; X<sub>C</sub>):</strong> напряжение опережает ток на ${deg}°. Для резонанса уменьшите частоту к ${p.f0.toFixed(1)} Гц.`;
+      } else {
+        banner.className = 'p-3.5 rounded-xl border text-xs leading-relaxed bg-purple-500/15 border-purple-400/35 text-purple-200';
+        banner.innerHTML = `<strong>Ёмкостный характер цепи (X<sub>C</sub> &gt; X<sub>L</sub>):</strong> ток опережает напряжение на ${Math.abs(Number(deg)).toFixed(1)}°. Для резонанса увеличьте частоту к ${p.f0.toFixed(1)} Гц.`;
+      }
+    }
+
+    function drawRlcOscilloscope() {
+      const c = document.getElementById('rlc-osc-canvas');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const p = getRlcParams();
+      const midY = H / 2;
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(W, midY);
+      ctx.stroke();
+
+      const cyclesVisible = 2.2 * (p.f / 50);
+      const uAmpPx = (H * 0.36) * (p.Um / 350);
+      const iNorm = Math.min(p.Im / 12, 1);
+      const iAmpPx = Math.max(14, H * 0.34 * iNorm);
+
+      // u(t)
+      ctx.save();
+      ctx.shadowColor = 'rgba(251, 191, 36, 0.55)';
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x < W; x++) {
+        const theta = (x / W) * cyclesVisible * 2 * Math.PI - simTime * 2.4;
+        const y = midY - Math.sin(theta) * uAmpPx;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // i(t)
+      ctx.save();
+      ctx.shadowColor = 'rgba(34, 211, 238, 0.55)';
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x < W; x++) {
+        const theta = (x / W) * cyclesVisible * 2 * Math.PI - simTime * 2.4 - p.phi;
+        const y = midY - Math.sin(theta) * iAmpPx;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.fillText(`Uₘ = ${p.Um} В`, 10, 18);
+      ctx.fillText(`Iₘ = ${p.Im.toFixed(2)} А`, 10, 34);
+    }
+
+    function drawRlcPhasor() {
+      const c = document.getElementById('rlc-phasor-canvas');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const p = getRlcParams();
+      const cx = W * 0.32, cy = H * 0.54;
+      const maxR = Math.min(W * 0.52, H * 0.4);
+
+      const UR = p.Ieff * p.R;
+      const UL = p.Ieff * p.XL;
+      const UC = p.Ieff * p.XC;
+      const Umax = Math.max(UR, UL, UC, p.Ueff, 1);
+      const scale = maxR / Umax;
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(12, cy); ctx.lineTo(W - 12, cy);
+      ctx.moveTo(cx, 12); ctx.lineTo(cx, H - 12);
+      ctx.stroke();
+
+      function arrow(x1, y1, x2, y2, color, label, lx, ly) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
+        ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
+        ctx.closePath();
+        ctx.fill();
+        if (label) {
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillText(label, lx, ly);
+        }
+      }
+
+      const urPx = UR * scale;
+      arrow(cx, cy, cx + urPx, cy, '#22d3ee', `U_R (${UR.toFixed(0)}В)`, cx + urPx * 0.45, cy + 16);
+
+      const ulPx = Math.min(UL * scale, cy - 18);
+      arrow(cx, cy, cx, cy - ulPx, '#38bdf8', `U_L (${UL.toFixed(0)}В)`, cx + 6, cy - ulPx + 10);
+
+      const ucPx = Math.min(UC * scale, H - cy - 18);
+      arrow(cx, cy, cx, cy + ucPx, '#c084fc', `U_C (${UC.toFixed(0)}В)`, cx + 6, cy + ucPx - 4);
+
+      const netY = (UL - UC) * scale;
+      const clampedNetY = Math.max(-(cy - 18), Math.min(H - cy - 18, netY));
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(251,191,36,0.45)';
+      ctx.beginPath();
+      ctx.moveTo(cx + urPx, cy);
+      ctx.lineTo(cx + urPx, cy - clampedNetY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      arrow(cx, cy, cx + urPx, cy - clampedNetY, '#fbbf24', `U (${p.Ueff.toFixed(0)}В)`, cx + urPx + 6, cy - clampedNetY);
+    }
+
+    function drawGeneratorCanvas() {
+      const c = document.getElementById('gen-canvas');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const nu = Number(document.getElementById('gen-freq').value);
+      const B = Number(document.getElementById('gen-b').value);
+      const S = Number(document.getElementById('gen-s').value);
+      const N = Number(document.getElementById('gen-n').value);
+
+      const omega = 2 * Math.PI * nu;
+      const phim = B * S;
+      const Em = N * B * S * omega;
+
+      document.getElementById('gen-val-freq').textContent = `${nu.toFixed(1)} Гц`;
+      document.getElementById('gen-val-b').textContent = `${B.toFixed(1)} Тл`;
+      document.getElementById('gen-val-s').textContent = `${S.toFixed(2)} м²`;
+      document.getElementById('gen-val-n').textContent = `${N}`;
+      document.getElementById('gen-out-em').textContent = `${Em.toFixed(1)} В`;
+      document.getElementById('gen-out-phim').textContent = `${phim.toFixed(3)} Вб`;
+
+      const splitX = Math.floor(W * 0.42);
+      const cx = splitX / 2;
+      const cy = H / 2;
+
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
+      ctx.fillRect(14, cy - 55, 34, 110);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.fillText('N', 25, cy + 6);
+
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.85)';
+      ctx.fillRect(splitX - 48, cy - 55, 34, 110);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('S', splitX - 36, cy + 6);
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+      ctx.setLineDash([4, 4]);
+      for (let dy = -36; dy <= 36; dy += 24) {
+        ctx.beginPath();
+        ctx.moveTo(52, cy + dy);
+        ctx.lineTo(splitX - 52, cy + dy);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      const angle = simTime * omega * 0.9;
+      const r = Math.min(splitX * 0.23, 52);
+      const x1 = cx + Math.cos(angle) * r;
+      const y1 = cy + Math.sin(angle) * r;
+      const x2 = cx - Math.cos(angle) * r;
+      const y2 = cy - Math.sin(angle) * r;
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(x1, y1, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(x2, y2, 6, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 12); ctx.lineTo(splitX, H - 12);
+      ctx.stroke();
+
+      const gx0 = splitX + 20;
+      const gw = W - gx0 - 16;
+      const midY = H / 2;
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+      ctx.beginPath();
+      ctx.moveTo(gx0, midY); ctx.lineTo(gx0 + gw, midY);
+      ctx.stroke();
+
+      const ampPhi = H * 0.24 * Math.min(phim / 0.4, 1.2);
+      const ampE = H * 0.34 * Math.min(Em / 250, 1.15);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i++) {
+        const th = (i / gw) * 2 * Math.PI;
+        const y = midY - Math.cos(th) * ampPhi;
+        if (i === 0) ctx.moveTo(gx0 + i, y);
+        else ctx.lineTo(gx0 + i, y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i++) {
+        const th = (i / gw) * 2 * Math.PI;
+        const y = midY - Math.sin(th) * ampE;
+        if (i === 0) ctx.moveTo(gx0 + i, y);
+        else ctx.lineTo(gx0 + i, y);
+      }
+      ctx.stroke();
+
+      const normAng = ((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const curX = gx0 + (normAng / (2 * Math.PI)) * gw;
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(curX, 20); ctx.lineTo(curX, H - 20);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(curX, midY - Math.sin(normAng) * ampE, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(curX, midY - Math.cos(normAng) * ampPhi, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function updateTransformer() {
+      const u1kV = Number(document.getElementById('tr-u1').value);
+      const n1 = Number(document.getElementById('tr-n1').value);
+      const n2 = Number(document.getElementById('tr-n2').value);
+      const pMW = Number(document.getElementById('tr-p').value);
+      const rl = Number(document.getElementById('tr-rl').value);
+
+      document.getElementById('tr-val-u1').textContent = `${u1kV} кВ`;
+      document.getElementById('tr-val-n1').textContent = `${n1}`;
+      document.getElementById('tr-val-n2').textContent = `${n2}`;
+      document.getElementById('tr-val-p').textContent = `${pMW} МВт`;
+      document.getElementById('tr-val-rl').textContent = `${rl} Ом`;
+
+      const k = n1 / Math.max(n2, 1);
+      const u2kV = u1kV / k;
+      const pW = pMW * 1e6;
+      const i2 = pW / Math.max(u2kV * 1e3, 1);
+      const lossW = i2 * i2 * rl;
+      const lossMW = lossW / 1e6;
+      const eff = Math.max(0, ((pW - lossW) / pW) * 100);
+
+      const i1Direct = pW / Math.max(u1kV * 1e3, 1);
+      const lossDirectMW = (i1Direct * i1Direct * rl) / 1e6;
+      const ratio = lossDirectMW / Math.max(lossMW, 1e-6);
+
+      document.getElementById('tr-out-k').textContent = k.toFixed(2);
+      document.getElementById('tr-out-u2').textContent = `${u2kV.toFixed(1)} кВ`;
+      document.getElementById('tr-out-i2').innerHTML = `Ток I<sub>2</sub> = ${i2.toFixed(1)} А`;
+      document.getElementById('tr-out-loss').textContent = `${lossMW.toFixed(2)} МВт`;
+      document.getElementById('tr-out-eff').textContent = `КПД ЛЭП = ${eff.toFixed(1)}%`;
+
+      const badge = document.getElementById('tr-mode-badge');
+      if (k < 0.98) {
+        badge.textContent = 'Повышающий трансформатор';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else if (k > 1.02) {
+        badge.textContent = 'Понижающий трансформатор';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        badge.textContent = 'Разделительный (k ≈ 1)';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-700 text-slate-200';
+      }
+
+      const insight = document.getElementById('tr-insight');
+      if (ratio >= 1.1) {
+        insight.innerHTML = `<strong>Вывод по §13:</strong> Повысив напряжение с ${u1kV} кВ до ${u2kV.toFixed(1)} кВ, вы снизили тепловые потери в проводах в <strong>${ratio.toFixed(1)} раз</strong> (без трансформатора потери составили бы ${lossDirectMW.toFixed(2)} МВт).`;
+      } else {
+        insight.innerHTML = `<strong>Обратите внимание:</strong> При понижении напряжения ток в линии растёт, и тепловые потери P<sub>пот</sub> = I²·R<sub>л</sub> резко увеличиваются (${lossMW.toFixed(2)} МВт). Попробуйте увеличить число витков N<sub>2</sub>!`;
+      }
+
+      drawTransformerCanvas(n1, n2, u1kV, u2kV, lossMW / Math.max(pMW, 1));
+    }
+
+    function drawTransformerCanvas(n1 = 200, n2 = 2000, u1 = 10, u2 = 100, lossFrac = 0.05) {
+      const c = document.getElementById('tr-canvas');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const coreW = Math.min(180, W * 0.34);
+      const coreH = H * 0.62;
+      const coreX = W * 0.16;
+      const coreY = (H - coreH) / 2;
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(coreX, coreY, coreW, coreH);
+
+      const loops1 = Math.max(3, Math.min(10, Math.round(n1 / 100)));
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < loops1; i++) {
+        const y = coreY + 12 + (i / Math.max(loops1 - 1, 1)) * (coreH - 24);
+        ctx.beginPath();
+        ctx.moveTo(coreX - 16, y);
+        ctx.lineTo(coreX + 16, y);
+        ctx.stroke();
+      }
+
+      const loops2 = Math.max(3, Math.min(14, Math.round(n2 / 350)));
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < loops2; i++) {
+        const y = coreY + 12 + (i / Math.max(loops2 - 1, 1)) * (coreH - 24);
+        ctx.beginPath();
+        ctx.moveTo(coreX + coreW - 16, y);
+        ctx.lineTo(coreX + coreW + 16, y);
+        ctx.stroke();
+      }
+
+      const lineStartX = coreX + coreW + 22;
+      const lineEndX = W - 85;
+      const heatColor = lossFrac > 0.25 ? '#f43f5e' : lossFrac > 0.08 ? '#f59e0b' : '#10b981';
+
+      ctx.strokeStyle = heatColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(lineStartX, coreY + 18);
+      ctx.lineTo(lineEndX, coreY + 18);
+      ctx.moveTo(lineStartX, coreY + coreH - 18);
+      ctx.lineTo(lineEndX, coreY + coreH - 18);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(`U₁ = ${u1} кВ`, 12, H / 2 - 4);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.fillText(`N₁ = ${n1}`, 12, H / 2 + 14);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(`ЛЭП: ${u2.toFixed(0)} кВ`, (lineStartX + lineEndX) / 2 - 36, coreY + 10);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.fillRect(lineEndX, coreY + 8, 72, coreH - 16);
+      ctx.strokeRect(lineEndX, coreY + 8, 72, coreH - 16);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('Город', lineEndX + 18, H / 2 + 4);
+    }
+
+    function startSimLoop() {
+      stopSimLoop();
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+        if (activeSimTab === 'rlc') {
+          if (!rlcPaused) simTime += dt;
+          drawRlcOscilloscope();
+          drawRlcPhasor();
+        } else if (activeSimTab === 'generator') {
+          if (!genPaused) simTime += dt;
+          drawGeneratorCanvas();
+        }
+        simAnimId = requestAnimationFrame(frame);
+      }
+      simAnimId = requestAnimationFrame(frame);
+    }
+
+    function stopSimLoop() {
+      if (simAnimId !== null) {
+        cancelAnimationFrame(simAnimId);
+        simAnimId = null;
+      }
+    }
+
+    // ============================================================
+    // 6. PRACTICE: PROBLEMS, QUIZ, CALCULATOR
+    // ============================================================
+    function switchPracTab(tabName) {
+      activePracTab = tabName;
+      document.querySelectorAll('.prac-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('prac-panel-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.prac-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.prac === tabName);
+      });
+    }
+
+    function renderProblems(filter = 'all') {
+      const list = document.getElementById('problems-list');
+      const filtered = filter === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.cat === filter);
+
+      list.innerHTML = filtered.map(p => `
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-300">${p.tag}</span>
+            <h3 class="font-bold text-white text-base">${p.title}</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">${p.statement}</p>
+          </div>
+          <div>
+            <button data-toggle-sol="${p.id}" class="toggle-sol-btn text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1 py-1.5 transition">
+              <span>Показать решение</span>
+            </button>
+            <div id="sol-${p.id}" class="hidden mt-2 p-4 rounded-xl bg-slate-950/80 border border-white/10 text-xs sm:text-sm space-y-2">
+              <div class="text-slate-300"><strong class="text-white">Дано:</strong> ${p.given}</div>
+              <div class="text-slate-300"><strong class="text-white">Формулы:</strong> <span class="font-mono text-sky-300">${p.formulas}</span></div>
+              <div class="space-y-1">
+                <strong class="text-white">Решение:</strong>
+                ${p.solution.map(s => `<div class="text-slate-300">${s}</div>`).join('')}
+              </div>
+              <div class="pt-2 border-t border-white/10 font-bold text-emerald-400">Ответ: ${p.answer}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.toggle-sol-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const box = document.getElementById('sol-' + btn.dataset.toggleSol);
+          const isHidden = box.classList.toggle('hidden');
+          btn.querySelector('span').textContent = isHidden ? 'Показать решение' : 'Скрыть решение';
+        });
+      });
+    }
+
+    function renderQuiz() {
+      const body = document.getElementById('quiz-body');
+      const total = QUIZ_QUESTIONS.length;
+      document.getElementById('quiz-score-badge').textContent = `${quizScore} / ${total}`;
+
+      if (quizIndex >= total) {
+        document.getElementById('quiz-progress-label').textContent = 'Тест завершён!';
+        document.getElementById('quiz-progress-bar').style.width = '100%';
+        const pct = Math.round((quizScore / total) * 100);
+        const grade = pct >= 90 ? 'Отлично (5)' : pct >= 70 ? 'Хорошо (4)' : pct >= 50 ? 'Удовлетворительно (3)' : 'Нужно повторить теорию';
+        body.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="text-5xl font-extrabold text-gradient font-mono">${pct}%</div>
+            <div class="text-lg font-bold text-white">${grade}</div>
+            <p class="text-sm text-slate-300">Вы правильно ответили на ${quizScore} из ${total} вопросов по Главе 3 «Переменный ток».</p>
+            <div class="flex justify-center gap-3 pt-2">
+              <button id="quiz-restart-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-semibold transition">Пройти заново</button>
+              <button id="quiz-to-theory-btn" class="px-5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-slate-200 hover:bg-white/10 text-sm font-semibold transition">Повторить теорию</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('quiz-restart-btn').addEventListener('click', () => {
+          quizIndex = 0; quizScore = 0; quizAnswered = false;
+          renderQuiz();
+        });
+        document.getElementById('quiz-to-theory-btn').addEventListener('click', () => switchSection('theory'));
+        return;
+      }
+
+      const item = QUIZ_QUESTIONS[quizIndex];
+      document.getElementById('quiz-progress-label').textContent = `Вопрос ${quizIndex + 1} из ${total}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / total) * 100}%`;
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="text-base sm:text-lg font-semibold text-white leading-snug">${item.q}</div>
+          <div id="quiz-options" class="space-y-2.5">
+            ${item.options.map((opt, idx) => `
+              <button data-opt="${idx}" class="quiz-opt-btn w-full text-left px-4 py-3.5 rounded-xl bg-slate-950/60 border border-white/10 hover:border-sky-400/60 hover:bg-sky-500/10 text-sm font-medium text-slate-200 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm"></div>
+          <div class="flex justify-end">
+            <button id="quiz-next-btn" class="hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-semibold transition">
+              ${quizIndex === total - 1 ? 'Показать результат' : 'Следующий вопрос →'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      body.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          const chosen = Number(btn.dataset.opt);
+          const isCorrect = chosen === item.correct;
+          if (isCorrect) quizScore++;
+
+          document.getElementById('quiz-score-badge').textContent = `${quizScore} / ${total}`;
+
+          body.querySelectorAll('.quiz-opt-btn').forEach((b, i) => {
+            b.disabled = true;
+            if (i === item.correct) {
+              b.className = 'quiz-opt-btn w-full text-left px-4 py-3.5 rounded-xl border border-emerald-400/60 bg-emerald-500/15 text-emerald-200 text-sm font-semibold';
+            } else if (i === chosen && !isCorrect) {
+              b.className = 'quiz-opt-btn w-full text-left px-4 py-3.5 rounded-xl border border-rose-400/60 bg-rose-500/15 text-rose-200 text-sm font-medium';
+            }
+          });
+
+          const fb = document.getElementById('quiz-feedback');
+          fb.classList.remove('hidden');
+          fb.className = isCorrect
+            ? 'p-4 rounded-xl text-sm bg-emerald-500/15 border border-emerald-400/35 text-emerald-200'
+            : 'p-4 rounded-xl text-sm bg-rose-500/15 border border-rose-400/35 text-rose-200';
+          fb.innerHTML = `<strong>${isCorrect ? 'Верно!' : 'Неверно.'}</strong> ${item.explain}`;
+          document.getElementById('quiz-next-btn').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('quiz-next-btn').addEventListener('click', () => {
+        quizIndex++;
+        quizAnswered = false;
+        renderQuiz();
+      });
+    }
+
+    // Formula Calculator
+    const CALC_CONFIG = {
+      ohm: [
+        { id: 'c-u', label: 'Напряжение U (В)', val: 220 },
+        { id: 'c-f', label: 'Частота f (Гц)', val: 50 },
+        { id: 'c-r', label: 'Сопротивление R (Ом)', val: 30 },
+        { id: 'c-l', label: 'Индуктивность L (мГн)', val: 250 },
+        { id: 'c-c', label: 'Ёмкость C (мкФ)', val: 80 }
+      ],
+      resonance: [
+        { id: 'c-l', label: 'Индуктивность L (мГн)', val: 40 },
+        { id: 'c-c', label: 'Ёмкость C (мкФ)', val: 10 }
+      ],
+      transformer: [
+        { id: 'c-u1', label: 'Входное напряжение U₁ (В)', val: 220 },
+        { id: 'c-n1', label: 'Витки N₁', val: 1100 },
+        { id: 'c-n2', label: 'Витки N₂', val: 60 },
+        { id: 'c-i2', label: 'Ток нагрузки I₂ (А)', val: 5.5 }
+      ],
+      effective: [
+        { id: 'c-um', label: 'Амплитуда напряжения Uₘ (В)', val: 311 },
+        { id: 'c-im', label: 'Амплитуда тока Iₘ (А)', val: 7.07 },
+        { id: 'c-phi', label: 'Сдвиг фаз φ (градусы)', val: 30 }
+      ]
+    };
+
+    function renderCalcInputs() {
+      const mode = document.getElementById('calc-mode').value;
+      const fields = CALC_CONFIG[mode];
+      document.getElementById('calc-inputs').innerHTML = fields.map(f => `
+        <div>
+          <label for="${f.id}" class="block text-xs font-semibold text-slate-300 mb-1.5">${f.label}</label>
+          <input id="${f.id}" type="number" step="any" value="${f.val}" class="w-full rounded-xl bg-slate-950/70 border border-white/15 px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      `).join('');
+      runCalculator();
+    }
+
+    function runCalculator() {
+      const mode = document.getElementById('calc-mode').value;
+      const out = document.getElementById('calc-result');
+      const getVal = id => Number(document.getElementById(id)?.value || 0);
+
+      if (mode === 'ohm') {
+        const U = Math.max(0, getVal('c-u'));
+        const f = Math.max(0.1, getVal('c-f'));
+        const R = Math.max(0, getVal('c-r'));
+        const L = Math.max(0, getVal('c-l')) * 1e-3;
+        const C = Math.max(1e-6, getVal('c-c')) * 1e-6;
+        const w = 2 * Math.PI * f;
+        const XL = w * L;
+        const XC = 1 / (w * C);
+        const Z = Math.max(1e-6, Math.sqrt(R * R + Math.pow(XL - XC, 2)));
+        const I = U / Z;
+        const cosPhi = R / Z;
+        const P = U * I * cosPhi;
+        out.innerHTML = `
+          <div class="font-bold text-white">Результаты расчёта RLC-цепи:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono text-xs sm:text-sm">
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">X<sub>L</sub> = <strong class="text-sky-400">${XL.toFixed(2)} Ом</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">X<sub>C</sub> = <strong class="text-purple-400">${XC.toFixed(2)} Ом</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">Z = <strong class="text-white">${Z.toFixed(2)} Ом</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">I = <strong class="text-cyan-400">${I.toFixed(2)} А</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">cos φ = <strong class="text-amber-400">${cosPhi.toFixed(3)}</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">P = <strong class="text-emerald-400">${P.toFixed(1)} Вт</strong></div>
+          </div>`;
+      } else if (mode === 'resonance') {
+        const L = Math.max(1e-6, getVal('c-l')) * 1e-3;
+        const C = Math.max(1e-9, getVal('c-c')) * 1e-6;
+        const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+        const T0 = 1 / f0;
+        const w0 = 2 * Math.PI * f0;
+        out.innerHTML = `
+          <div class="font-bold text-white">Резонанс напряжений (формула Томсона):</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono text-sm">
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">f<sub>0</sub> = <strong class="text-amber-400">${f0.toFixed(2)} Гц</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">ω<sub>0</sub> = <strong class="text-sky-400">${w0.toFixed(1)} рад/с</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">T<sub>0</sub> = <strong class="text-emerald-400">${(T0 * 1000).toFixed(3)} мс</strong></div>
+          </div>`;
+      } else if (mode === 'transformer') {
+        const U1 = Math.max(0, getVal('c-u1'));
+        const N1 = Math.max(1, getVal('c-n1'));
+        const N2 = Math.max(1, getVal('c-n2'));
+        const I2 = Math.max(0, getVal('c-i2'));
+        const k = N1 / N2;
+        const U2 = U1 / k;
+        const I1 = I2 / k;
+        const P = U2 * I2;
+        out.innerHTML = `
+          <div class="font-bold text-white">Параметры идеального трансформатора:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-sm">
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">k = <strong class="text-white">${k.toFixed(2)}</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">U<sub>2</sub> = <strong class="text-amber-400">${U2.toFixed(1)} В</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">I<sub>1</sub> = <strong class="text-cyan-400">${I1.toFixed(2)} А</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">P = <strong class="text-emerald-400">${P.toFixed(1)} Вт</strong></div>
+          </div>`;
+      } else if (mode === 'effective') {
+        const Um = Math.max(0, getVal('c-um'));
+        const Im = Math.max(0, getVal('c-im'));
+        const phiDeg = getVal('c-phi');
+        const U = Um / Math.SQRT2;
+        const I = Im / Math.SQRT2;
+        const cosPhi = Math.cos(phiDeg * Math.PI / 180);
+        const P = U * I * cosPhi;
+        out.innerHTML = `
+          <div class="font-bold text-white">Действующие значения и мощность:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-sm">
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">U = <strong class="text-amber-400">${U.toFixed(1)} В</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">I = <strong class="text-cyan-400">${I.toFixed(2)} А</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">cos φ = <strong class="text-sky-400">${cosPhi.toFixed(3)}</strong></div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-white/10 text-slate-300">P = <strong class="text-emerald-400">${P.toFixed(1)} Вт</strong></div>
+          </div>`;
+      }
+    }
+
+    // ============================================================
+    // 7. REAL-LIFE: KAZAKHSTAN PLANTS TABLE
+    // ============================================================
+    function renderPlants(filter = 'all') {
+      const tbody = document.getElementById('plants-tbody');
+      const rows = filter === 'all' ? KZ_PLANTS : KZ_PLANTS.filter(p => p.type === filter);
+      tbody.innerHTML = rows.map(p => `
+        <tr class="hover:bg-white/5 transition">
+          <td class="py-3.5 px-4 font-semibold text-white">${p.name}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${p.type === 'ГЭС' ? 'bg-sky-500/15 text-sky-300 border border-sky-400/25' : 'bg-amber-500/15 text-amber-300 border border-amber-400/25'}">${p.type}</span>
+          </td>
+          <td class="py-3.5 px-4 font-mono font-semibold text-emerald-300">${p.power}</td>
+          <td class="py-3.5 px-4 text-slate-300">${p.region}</td>
+          <td class="py-3.5 px-4 text-slate-400">${p.source}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ============================================================
+    // 8. INIT & EVENT LISTENERS
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      startHeroWave();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchSection(btn.dataset.section));
+      });
+      document.getElementById('brand-home-btn').addEventListener('click', () => switchSection('theory'));
+      document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+      });
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.jump;
+          switchSection(target);
+          if (target === 'practice') switchPracTab('quiz');
+        });
+      });
+
+      renderParagraphNav();
+      renderParagraphContent();
+
+      document.querySelectorAll('.sim-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchSimTab(btn.dataset.sim));
+      });
+      ['sl-um', 'sl-freq', 'sl-r', 'sl-l', 'sl-c'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateRlcReadouts);
+      });
+      document.querySelectorAll('.rlc-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.preset;
+          if (mode === 'home') {
+            document.getElementById('sl-um').value = 311;
+            document.getElementById('sl-freq').value = 50;
+            document.getElementById('sl-r').value = 40;
+            document.getElementById('sl-l').value = 200;
+            document.getElementById('sl-c').value = 50;
+          } else if (mode === 'resonance') {
+            document.getElementById('sl-um').value = 220;
+            document.getElementById('sl-r').value = 20;
+            document.getElementById('sl-l').value = 200;
+            document.getElementById('sl-c').value = 50;
+            document.getElementById('sl-freq').value = 50;
+          } else if (mode === 'inductive') {
+            document.getElementById('sl-um').value = 250;
+            document.getElementById('sl-freq').value = 120;
+            document.getElementById('sl-r').value = 30;
+            document.getElementById('sl-l').value = 450;
+            document.getElementById('sl-c').value = 180;
+          } else if (mode === 'capacitive') {
+            document.getElementById('sl-um').value = 250;
+            document.getElementById('sl-freq').value = 25;
+            document.getElementById('sl-r').value = 30;
+            document.getElementById('sl-l').value = 50;
+            document.getElementById('sl-c').value = 25;
+          }
+          updateRlcReadouts();
+        });
+      });
+
+      document.getElementById('rlc-pause-btn').addEventListener('click', () => {
+        rlcPaused = !rlcPaused;
+        document.getElementById('rlc-pause-text').textContent = rlcPaused ? 'Продолжить' : 'Пауза';
+      });
+      document.getElementById('gen-pause-btn').addEventListener('click', () => {
+        genPaused = !genPaused;
+        document.getElementById('gen-pause-text').textContent = genPaused ? 'Продолжить' : 'Пауза';
+      });
+
+      ['tr-u1', 'tr-n1', 'tr-n2', 'tr-p', 'tr-rl'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateTransformer);
+      });
+
+      updateRlcReadouts();
+      updateTransformer();
+
+      document.querySelectorAll('.prac-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchPracTab(btn.dataset.prac));
+      });
+      document.querySelectorAll('.prob-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.prob-filter-btn').forEach(b => {
+            b.className = 'prob-filter-btn px-3.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-slate-300 text-xs font-semibold hover:border-sky-400/40 transition';
+          });
+          btn.className = 'prob-filter-btn px-3.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold transition';
+          renderProblems(btn.dataset.probFilter);
+        });
+      });
+      renderProblems('all');
+      renderQuiz();
+
+      document.getElementById('calc-mode').addEventListener('change', renderCalcInputs);
+      document.getElementById('calc-run-btn').addEventListener('click', runCalculator);
+      renderCalcInputs();
+
+      document.querySelectorAll('.plant-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.plant-filter-btn').forEach(b => {
+            b.className = 'plant-filter-btn px-3.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-slate-300 text-xs font-semibold hover:border-sky-400/40 transition';
+          });
+          btn.className = 'plant-filter-btn px-3.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold transition';
+          renderPlants(btn.dataset.plantFilter);
+        });
+      });
+      renderPlants('all');
+
+      window.addEventListener('resize', () => {
+        if (activeSection === 'simulator') {
+          resizeSimCanvases();
+          if (activeSimTab === 'transformer') updateTransformer();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
